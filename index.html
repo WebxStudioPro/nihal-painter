@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth overflow-x-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Nihal Painter's - The Gold Standard in Wood Coating, PU Polish, & Luxury Texture Painting. Serving Kurukshetra & Pan-India.">
+    <meta name="keywords" content="Wood Coating, PU Polish, Interior Design, Kurukshetra Painter, Texture Painting, Luxury Interiors">
+    <meta name="author" content="Nihal Painters">
+    <title>Nihal Painter's | Luxury Wood Finishes & Interior Aesthetics</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Manrope:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            gold: '#D4AF37',       
+                            goldLight: '#F3E5AB',  
+                            goldDark: '#AA8C2C',   
+                            black: '#050505',      
+                            charcoal: '#0F1115',   
+                            surface: '#181A20',    
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Cinzel"', 'serif'],
+                        body: ['"Manrope"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'hero-pattern': "url('https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=2000&auto=format&fit=crop')",
+                        'noise': "url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.65%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22 opacity=%220.05%22/%3E%3C/svg%3E')",
+                    },
+                    boxShadow: {
+                        'glow': '0 0 20px rgba(212, 175, 55, 0.15)',
+                        'glow-strong': '0 0 30px rgba(212, 175, 55, 0.3)',
+                    },
+                    animation: {
+                        'spin-slow': 'spin 12s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* BASE RESETS & SCROLLBAR */
+        ::selection {
+            background: #D4AF37;
+            color: #000;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #050505;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D4AF37;
+        }
+
+        /* Prevent Horizontal Scroll / Dark Area */
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            position: relative;
+        }
+
+        body {
+            background-color: #050505;
+            color: #e2e8f0;
+            cursor: none; 
+        }
+
+        /* CUSTOM CURSOR */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #D4AF37;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        body:hover .cursor-outline {
+            opacity: 1;
+        }
+
+        /* UTILITY CLASSES */
+        .glass-panel {
+            background: rgba(24, 26, 32, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA8C2C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* PRELOADER */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050505;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease;
+        }
+
+        .loader-line {
+            width: 200px;
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            position: relative;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .loader-line::after {
+            content: '';
+            position: absolute;
+            left: -50%;
+            width: 40%;
+            height: 100%;
+            background: #D4AF37;
+            animation: loading 1.5s infinite ease-in-out;
+        }
+
+        @keyframes loading {
+            0% { left: -40%; }
+            100% { left: 100%; }
+        }
+
+        /* MAP STYLING */
+        #map {
+            height: 100%;
+            width: 100%;
+            z-index: 1;
+            filter: grayscale(100%) invert(90%) contrast(85%);
+            transition: filter 0.5s ease;
+        }
+        #map:hover {
+            filter: grayscale(100%) invert(90%) contrast(95%);
+        }
+
+        /* GALLERY MASONRY */
+        .gallery-grid {
+            column-count: 1;
+            column-gap: 1.5rem;
+        }
+        @media (min-width: 768px) { .gallery-grid { column-count: 2; } }
+        @media (min-width: 1024px) { .gallery-grid { column-count: 3; } }
+
+        .gallery-item {
+            break-inside: avoid;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body class="font-body relative w-full overflow-x-hidden">
+
+    <div id="preloader">
+        <h1 class="font-display text-4xl md:text-6xl text-brand-gold font-bold tracking-widest">NP</h1>
+        <p class="text-gray-500 text-sm tracking-[0.3em] mt-2 uppercase">Nihal Painter's</p>
+        <div class="loader-line"></div>
+    </div>
+
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 border-b border-transparent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 md:h-24">
+                
+                <div class="flex-shrink-0 cursor-pointer group">
+                    <a href="#" class="flex flex-col">
+                        <span class="text-xl md:text-2xl font-display font-bold text-white tracking-wider group-hover:text-brand-gold transition-colors">
+                            NIHAL <span class="text-brand-gold">PAINTER'S</span>
+                        </span>
+                        <span class="text-[0.6rem] text-gray-400 uppercase tracking-[0.2em] group-hover:text-white transition-colors">Est. 2014</span>
+                    </a>
+                </div>
+
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-10">
+                        <a href="#home" class="nav-link text-sm uppercase tracking-widest text-gray-300 hover:text-brand-gold transition-colors relative group py-2">
+                            Home <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-gold transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a href="#about" class="nav-link text-sm uppercase tracking-widest text-gray-300 hover:text-brand-gold transition-colors relative group py-2">
+                            About <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-gold transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a href="#services" class="nav-link text-sm uppercase tracking-widest text-gray-300 hover:text-brand-gold transition-colors relative group py-2">
+                            Services <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand-gold transition-all duration-300 group-hover:w-full"></span>
+                        </a>
+                        <a href="#gallery" class="nav-link text-sm uppercase tracking-widest text-brand-gold font-semibold hover:text-white transition-colors relative group py-2">
+                            Portfolio <span class="absolute bottom-0 left-0 w-full h-0.5 bg-brand-gold transition-all duration-300 group-hover:w-0"></span>
+                        </a>
+                        
+                        <a href="#contact" class="px-6 py-2.5 bg-brand-gold text-brand-black font-bold text-sm tracking-wider uppercase rounded-sm hover:bg-white hover:shadow-glow transition-all transform hover:-translate-y-1">
+                            Get Quote
+                        </a>
+                    </div>
+                </div>
+
+                <div class="-mr-2 flex md:hidden">
+                    <button type="button" onclick="toggleMenu()" class="inline-flex items-center justify-center p-2 rounded-md text-brand-gold hover:text-white focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="md:hidden hidden bg-brand-charcoal border-b border-gray-800 absolute w-full" id="mobile-menu">
+            <div class="px-4 pt-4 pb-6 space-y-2 text-center">
+                <a href="#home" class="block px-3 py-3 text-base font-medium text-white hover:text-brand-gold border-b border-gray-800">Home</a>
+                <a href="#services" class="block px-3 py-3 text-base font-medium text-gray-300 hover:text-brand-gold border-b border-gray-800">Expertise</a>
+                <a href="#gallery" class="block px-3 py-3 text-base font-medium text-gray-300 hover:text-brand-gold border-b border-gray-800">Gallery</a>
+                <a href="#contact" class="block mt-4 px-5 py-3 bg-brand-gold text-brand-black font-bold rounded">Book Consultation</a>
+            </div>
+        </div>
+    </nav>
+
+    <header id="home" class="relative h-screen flex items-center justify-center overflow-hidden w-full">
+        <div class="absolute inset-0 bg-hero-pattern bg-cover bg-center bg-fixed transform scale-105"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-brand-black/80 via-brand-black/60 to-brand-black"></div>
+        <div class="absolute inset-0 bg-noise opacity-30 pointer-events-none"></div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 text-center sm:px-6 lg:px-8 pt-20">
+            <div data-aos="fade-up" data-aos-duration="1000">
+                <div class="inline-block mb-6 px-4 py-1 border border-brand-gold/30 rounded-full bg-brand-gold/5 backdrop-blur-sm">
+                    <span class="text-brand-gold text-xs md:text-sm uppercase tracking-[0.2em] font-semibold">Premium Wood Coating Specialists</span>
+                </div>
+                
+                <h1 class="text-4xl md:text-7xl lg:text-8xl font-display font-bold text-white mb-6 leading-tight">
+                    Redefining <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-goldLight via-brand-gold to-brand-goldDark">Luxury Living</span>
+                </h1>
+                
+                <p class="mt-4 max-w-2xl mx-auto text-base md:text-xl text-gray-300 font-light leading-relaxed mb-10">
+                    We combine artisanal craftsmanship with modern PU technology to create wood finishes that stand the test of time.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center">
+                    <a href="#gallery" class="w-full sm:w-auto text-center group relative px-8 py-4 bg-transparent border border-brand-gold text-brand-gold font-bold uppercase tracking-widest text-sm overflow-hidden transition-all hover:text-brand-black">
+                        <span class="absolute inset-0 w-0 bg-brand-gold transition-all duration-[250ms] ease-out group-hover:w-full"></span>
+                        <span class="relative">View Portfolio</span>
+                    </a>
+                    
+                    <a href="#contact" class="flex items-center gap-3 text-gray-400 hover:text-white transition-colors group">
+                        <div class="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center group-hover:border-brand-gold group-hover:bg-brand-gold/10 transition-all">
+                            <i class="fas fa-play text-xs pl-1"></i>
+                        </div>
+                        <span class="text-sm tracking-widest uppercase">How we work</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="border-y border-white/5 bg-brand-surface relative z-20 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 divide-x divide-white/5">
+                <div class="py-8 md:py-12 text-center group hover:bg-white/5 transition-colors cursor-default">
+                    <div class="text-3xl md:text-4xl font-display font-bold text-white mb-2 group-hover:text-brand-gold transition-colors">10+</div>
+                    <div class="text-[0.65rem] md:text-xs text-gray-500 uppercase tracking-widest">Years Experience</div>
+                </div>
+                <div class="py-8 md:py-12 text-center group hover:bg-white/5 transition-colors cursor-default">
+                    <div class="text-3xl md:text-4xl font-display font-bold text-white mb-2 group-hover:text-brand-gold transition-colors">500+</div>
+                    <div class="text-[0.65rem] md:text-xs text-gray-500 uppercase tracking-widest">Projects Completed</div>
+                </div>
+                <div class="py-8 md:py-12 text-center group hover:bg-white/5 transition-colors cursor-default">
+                    <div class="text-3xl md:text-4xl font-display font-bold text-white mb-2 group-hover:text-brand-gold transition-colors">100%</div>
+                    <div class="text-[0.65rem] md:text-xs text-gray-500 uppercase tracking-widest">Satisfaction</div>
+                </div>
+                <div class="py-8 md:py-12 text-center group hover:bg-white/5 transition-colors cursor-default">
+                    <div class="text-3xl md:text-4xl font-display font-bold text-white mb-2 group-hover:text-brand-gold transition-colors">24/7</div>
+                    <div class="text-[0.65rem] md:text-xs text-gray-500 uppercase tracking-widest">Support</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="about" class="py-16 md:py-32 bg-brand-black relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <div class="relative" data-aos="fade-right">
+                    <div class="absolute -top-10 -left-10 w-32 h-32 border-t-2 border-l-2 border-brand-gold/30 rounded-tl-3xl hidden md:block"></div>
+                    <div class="relative z-10 overflow-hidden rounded-lg">
+                        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1000&auto=format&fit=crop" alt="Interior Work" class="w-full h-auto object-cover transform hover:scale-105 transition-duration-700 ease-out">
+                    </div>
+                </div>
+
+                <div data-aos="fade-left">
+                    <h4 class="text-brand-gold text-sm font-bold uppercase tracking-[0.2em] mb-4">Who We Are</h4>
+                    <h2 class="text-3xl md:text-5xl font-display font-bold text-white mb-6 leading-tight">Mastering the Art of <br> <span class="text-gradient-gold">Wood Aesthetics</span></h2>
+                    <p class="text-gray-400 leading-relaxed mb-8 text-base md:text-lg font-light">
+                        Based in the heart of Kurukshetra, we are a team of certified professionals specializing in High-Gloss PU Polishing, Matte Finishes, and intricate Texture Painting. We don't just paint; we protect and enhance the natural beauty of your expensive furniture.
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-brand-gold/10 flex items-center justify-center text-brand-gold shrink-0">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-1">Advanced Material Usage</h3>
+                                <p class="text-gray-500 text-sm">We exclusively use Asian Paints, Woodtech, and Italian PU coatings.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 rounded-full bg-brand-gold/10 flex items-center justify-center text-brand-gold shrink-0">
+                                <i class="fas fa-spray-can"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-white font-bold text-lg mb-1">Dust-Free Process</h3>
+                                <p class="text-gray-500 text-sm">Modern sanding machines with vacuum attachments for a clean home.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="py-16 md:py-24 bg-brand-charcoal relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-brand-gold/5 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16 md:mb-20" data-aos="fade-up">
+                <h4 class="text-brand-gold text-sm font-bold uppercase tracking-[0.2em] mb-4">Our Expertise</h4>
+                <h2 class="text-3xl md:text-5xl font-display font-bold text-white">Professional Services</h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6 md:gap-8">
+                <div class="glass-panel p-8 md:p-10 rounded-xl group hover:-translate-y-2 transition-transform duration-300" data-aos="fade-up" data-aos-delay="0">
+                    <div class="w-16 h-16 bg-brand-gold rounded-lg flex items-center justify-center mb-8 text-brand-black text-2xl shadow-glow group-hover:scale-110 transition-transform">
+                        <i class="fas fa-paint-roller"></i>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-display font-bold text-white mb-4">Wood Coating</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">Complete protection using Melamine and PU sealants to prevent termites, moisture, and aging.</p>
+                    <a href="#contact" class="text-brand-gold text-sm font-bold uppercase tracking-wider hover:text-white transition-colors flex items-center gap-2">
+                        Enquire Now <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <div class="glass-panel p-8 md:p-10 rounded-xl group hover:-translate-y-2 transition-transform duration-300 border-brand-gold/20" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center mb-8 text-brand-black text-2xl shadow-white/20 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-gem"></i>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-display font-bold text-white mb-4">Luxury PU Polish</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">Our flagship service. High-gloss Polyurethane finish that gives a mirror-like glass look to doors and wardrobes.</p>
+                    <a href="#contact" class="text-brand-gold text-sm font-bold uppercase tracking-wider hover:text-white transition-colors flex items-center gap-2">
+                        Enquire Now <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <div class="glass-panel p-8 md:p-10 rounded-xl group hover:-translate-y-2 transition-transform duration-300" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-16 h-16 bg-brand-gold rounded-lg flex items-center justify-center mb-8 text-brand-black text-2xl shadow-glow group-hover:scale-110 transition-transform">
+                        <i class="fas fa-brush"></i>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-display font-bold text-white mb-4">Texture Painting</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6">Royal Play, Metallic, and Stucco textures. Transform plain walls into artistic masterpieces.</p>
+                    <a href="#contact" class="text-brand-gold text-sm font-bold uppercase tracking-wider hover:text-white transition-colors flex items-center gap-2">
+                        Enquire Now <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="py-16 md:py-24 bg-brand-black relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                <div data-aos="fade-right">
+                    <h4 class="text-brand-gold text-sm font-bold uppercase tracking-[0.2em] mb-4">Portfolio</h4>
+                    <h2 class="text-3xl md:text-5xl font-display font-bold text-white">Recent Masterpieces</h2>
+                </div>
+                
+                <div class="flex flex-wrap gap-2 md:gap-4" data-aos="fade-left">
+                    <button class="filter-btn active px-4 md:px-6 py-2 rounded-full border border-brand-gold bg-brand-gold text-brand-black font-bold text-xs md:text-sm hover:bg-white transition-all" data-filter="all">All</button>
+                    <button class="filter-btn px-4 md:px-6 py-2 rounded-full border border-gray-700 text-gray-300 font-medium text-xs md:text-sm hover:border-brand-gold hover:text-brand-gold transition-all" data-filter="polish">PU Polish</button>
+                    <button class="filter-btn px-4 md:px-6 py-2 rounded-full border border-gray-700 text-gray-300 font-medium text-xs md:text-sm hover:border-brand-gold hover:text-brand-gold transition-all" data-filter="texture">Texture</button>
+                </div>
+            </div>
+
+            <div class="gallery-grid" id="gallery-container">
+                <div class="gallery-item group relative overflow-hidden rounded-lg cursor-pointer" data-category="polish" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1000&auto=format&fit=crop" class="w-full h-auto transform group-hover:scale-110 transition-transform duration-700" alt="High Gloss Wardrobe">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <p class="text-brand-gold text-xs uppercase tracking-widest mb-1">PU Polish</p>
+                        <h3 class="text-white font-bold text-lg md:text-xl">Master Bedroom Wardrobe</h3>
+                    </div>
+                </div>
+
+                <div class="gallery-item group relative overflow-hidden rounded-lg cursor-pointer" data-category="texture" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1594040226829-7f251ab46d80?q=80&w=800&auto=format&fit=crop" class="w-full h-auto transform group-hover:scale-110 transition-transform duration-700" alt="Ceiling Texture">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <p class="text-brand-gold text-xs uppercase tracking-widest mb-1">Texture</p>
+                        <h3 class="text-white font-bold text-lg md:text-xl">Royal Play Ceiling</h3>
+                    </div>
+                </div>
+
+                <div class="gallery-item group relative overflow-hidden rounded-lg cursor-pointer" data-category="wardrobe" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1595428774223-ef52624120d2?q=80&w=800&auto=format&fit=crop" class="w-full h-auto transform group-hover:scale-110 transition-transform duration-700" alt="Matte Finish">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <p class="text-brand-gold text-xs uppercase tracking-widest mb-1">Wardrobe</p>
+                        <h3 class="text-white font-bold text-lg md:text-xl">Matte Finish Walk-in</h3>
+                    </div>
+                </div>
+
+                <div class="gallery-item group relative overflow-hidden rounded-lg cursor-pointer" data-category="polish" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1615873968403-89e068629265?q=80&w=800&auto=format&fit=crop" class="w-full h-auto transform group-hover:scale-110 transition-transform duration-700" alt="Door Polish">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <p class="text-brand-gold text-xs uppercase tracking-widest mb-1">Polish</p>
+                        <h3 class="text-white font-bold text-lg md:text-xl">Teak Wood Door</h3>
+                    </div>
+                </div>
+                 <div class="gallery-item group relative overflow-hidden rounded-lg cursor-pointer" data-category="texture" onclick="openLightbox(this)">
+                    <img src="https://images.unsplash.com/photo-1562663474-6cbb3eaa4d14?q=80&w=800&auto=format&fit=crop" class="w-full h-auto transform group-hover:scale-110 transition-transform duration-700" alt="Wall Texture">
+                    <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
+                        <p class="text-brand-gold text-xs uppercase tracking-widest mb-1">Texture</p>
+                        <h3 class="text-white font-bold text-lg md:text-xl">Metallic Wall Accent</h3>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="https://instagram.com/nihal_painter_s" target="_blank" class="inline-flex items-center gap-2 text-gray-400 hover:text-brand-gold transition-colors">
+                    <i class="fab fa-instagram"></i> View more on Instagram
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div id="lightbox" class="fixed inset-0 z-[100] bg-black/95 hidden flex justify-center items-center opacity-0 transition-opacity duration-300">
+        <button class="absolute top-8 right-8 text-white text-4xl hover:text-brand-gold focus:outline-none" onclick="closeLightbox()">×</button>
+        <img id="lightbox-img" src="" class="max-h-[85vh] max-w-[95vw] object-contain shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-white/10 rounded-sm transform scale-95 transition-transform duration-300">
+        <div id="lightbox-caption" class="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-white font-display text-lg md:text-xl tracking-widest bg-black/50 px-6 py-2 rounded-full backdrop-blur-md w-max max-w-[90%] text-center"></div>
+    </div>
+
+    <section id="contact" class="bg-brand-charcoal relative">
+        <div class="grid lg:grid-cols-2 min-h-screen">
+            
+            <div class="relative h-[300px] lg:h-auto w-full bg-gray-900 overflow-hidden group">
+                <div id="map"></div>
+                <div class="absolute bottom-4 left-4 right-4 lg:bottom-8 lg:left-8 lg:right-8 bg-brand-black/90 backdrop-blur-md border border-white/10 p-4 lg:p-6 rounded-lg z-[500] max-w-sm shadow-2xl">
+                    <div class="flex items-center gap-4 mb-3">
+                        <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center text-green-500 animate-pulse">
+                            <i class="fas fa-circle text-[10px]"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-400 uppercase tracking-wider">Status</p>
+                            <p class="text-white font-bold">Open Now in Kurukshetra</p>
+                        </div>
+                    </div>
+                    <a href="https://maps.google.com" target="_blank" class="text-brand-gold text-xs font-bold uppercase hover:underline">Get Directions <i class="fas fa-external-link-alt ml-1"></i></a>
+                </div>
+            </div>
+
+            <div class="p-8 lg:p-24 flex flex-col justify-center bg-brand-charcoal">
+                <h4 class="text-brand-gold text-sm font-bold uppercase tracking-[0.2em] mb-4">Get in Touch</h4>
+                <h2 class="text-3xl md:text-5xl font-display font-bold text-white mb-8">Let's Discuss Your <br> Dream Project</h2>
+                
+                <form class="space-y-6" onsubmit="event.preventDefault(); alert('Request sent successfully!');">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="group">
+                            <label class="block text-xs text-gray-500 uppercase tracking-wider mb-2 group-focus-within:text-brand-gold transition-colors">Name</label>
+                            <input type="text" class="w-full bg-transparent border-b border-gray-700 py-3 text-white focus:outline-none focus:border-brand-gold transition-colors font-light placeholder-gray-800" placeholder="John Doe">
+                        </div>
+                        <div class="group">
+                            <label class="block text-xs text-gray-500 uppercase tracking-wider mb-2 group-focus-within:text-brand-gold transition-colors">Phone</label>
+                            <input type="tel" class="w-full bg-transparent border-b border-gray-700 py-3 text-white focus:outline-none focus:border-brand-gold transition-colors font-light placeholder-gray-800" placeholder="+91">
+                        </div>
+                    </div>
+                    
+                    <div class="group">
+                        <label class="block text-xs text-gray-500 uppercase tracking-wider mb-2 group-focus-within:text-brand-gold transition-colors">Service Interest</label>
+                        <select class="w-full bg-transparent border-b border-gray-700 py-3 text-white focus:outline-none focus:border-brand-gold transition-colors font-light">
+                            <option class="bg-brand-black">Select a Service</option>
+                            <option class="bg-brand-black">PU Polish (High Gloss)</option>
+                            <option class="bg-brand-black">Texture Painting</option>
+                            <option class="bg-brand-black">Full Home Renovation</option>
+                        </select>
+                    </div>
+
+                    <div class="group">
+                        <label class="block text-xs text-gray-500 uppercase tracking-wider mb-2 group-focus-within:text-brand-gold transition-colors">Project Details</label>
+                        <textarea rows="3" class="w-full bg-transparent border-b border-gray-700 py-3 text-white focus:outline-none focus:border-brand-gold transition-colors font-light placeholder-gray-800" placeholder="Tell us about the area size and requirements..."></textarea>
+                    </div>
+
+                    <button class="mt-8 px-10 py-4 bg-white text-brand-black font-bold uppercase tracking-widest hover:bg-brand-gold transition-all duration-300 w-full md:w-auto shadow-glow">
+                        Submit Request
+                    </button>
+                </form>
+
+                <div class="mt-12 flex flex-col md:flex-row gap-8">
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Call Us</p>
+                        <a href="tel:+919817223614" class="text-white font-display text-lg md:text-xl hover:text-brand-gold transition-colors">+91 98172 23614</a>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Email</p>
+                        <a href="mailto:info@nihalpainters.com" class="text-white font-display text-lg md:text-xl hover:text-brand-gold transition-colors">info@nihalpainters.com</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-black border-t border-gray-900 pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col items-center text-center">
+                <h2 class="text-3xl font-display font-bold text-white mb-6">NIHAL <span class="text-brand-gold">PAINTER'S</span></h2>
+                
+                <div class="flex space-x-8 mb-8">
+                    <a href="#" class="w-10 h-10 rounded-full border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-brand-gold hover:bg-brand-gold transition-all duration-300">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-brand-gold hover:bg-brand-gold transition-all duration-300">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-full border border-gray-800 flex items-center justify-center text-gray-400 hover:text-white hover:border-brand-gold hover:bg-brand-gold transition-all duration-300">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                </div>
+
+                <p class="text-gray-600 text-sm max-w-md mx-auto mb-8">
+                    Transforming spaces with precision and passion. The premier choice for luxury wood finishes in Haryana.
+                </p>
+
+                <div class="text-gray-700 text-xs tracking-widest uppercase">
+                    © 2026 Nihal Painter's. Professional Web Design.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <a href="https://wa.me/919817223614" class="fixed bottom-5 right-5 md:bottom-8 md:right-8 w-12 h-12 md:w-14 md:h-14 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(37,211,102,0.5)] hover:scale-110 transition-transform z-[9999] group">
+        <i class="fab fa-whatsapp text-2xl md:text-3xl"></i>
+        <span class="hidden md:block absolute right-16 bg-white text-black px-3 py-1 rounded text-xs font-bold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">Chat Now</span>
+    </a>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <script>
+        // 1. INIT ANIMATIONS
+        AOS.init({
+            once: true,
+            offset: 50,
+            duration: 800,
+            easing: 'ease-out-cubic'
+        });
+
+        // 2. PRELOADER LOGIC
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                }, 500);
+            }, 1500);
+        });
+
+        // 3. CUSTOM CURSOR
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        document.querySelectorAll('a, button, .gallery-item').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursorOutline.style.width = '60px';
+                cursorOutline.style.height = '60px';
+                cursorOutline.style.backgroundColor = 'rgba(212, 175, 55, 0.1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursorOutline.style.width = '40px';
+                cursorOutline.style.height = '40px';
+                cursorOutline.style.backgroundColor = 'transparent';
+            });
+        });
+
+        // 4. NAVBAR SCROLL
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-brand-charcoal/90', 'backdrop-blur-md', 'shadow-lg');
+                navbar.classList.remove('border-transparent');
+                navbar.classList.add('border-gray-800');
+            } else {
+                navbar.classList.remove('bg-brand-charcoal/90', 'backdrop-blur-md', 'shadow-lg', 'border-gray-800');
+                navbar.classList.add('border-transparent');
+            }
+        });
+
+        // 5. GALLERY FILTERING
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-brand-gold', 'text-brand-black', 'border-brand-gold');
+                    b.classList.add('border-gray-700', 'text-gray-300');
+                });
+                btn.classList.remove('border-gray-700', 'text-gray-300');
+                btn.classList.add('bg-brand-gold', 'text-brand-black', 'border-brand-gold');
+
+                const filterValue = btn.getAttribute('data-filter');
+
+                galleryItems.forEach(item => {
+                    if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
+                        item.style.display = 'block';
+                        setTimeout(() => {
+                            item.style.opacity = '1';
+                            item.style.transform = 'scale(1)';
+                        }, 50);
+                    } else {
+                        item.style.opacity = '0';
+                        item.style.transform = 'scale(0.8)';
+                        setTimeout(() => {
+                            item.style.display = 'none';
+                        }, 300);
+                    }
+                });
+            });
+        });
+
+        // 6. LIGHTBOX
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+
+        function openLightbox(element) {
+            const imgSrc = element.querySelector('img').src;
+            const title = element.querySelector('h3').innerText;
+            lightboxImg.src = imgSrc;
+            lightboxCaption.innerText = title;
+            lightbox.classList.remove('hidden');
+            void lightbox.offsetWidth; 
+            lightbox.classList.remove('opacity-0');
+            lightboxImg.classList.remove('scale-95');
+            lightboxImg.classList.add('scale-100');
+        }
+
+        function closeLightbox() {
+            lightbox.classList.add('opacity-0');
+            lightboxImg.classList.remove('scale-100');
+            lightboxImg.classList.add('scale-95');
+            setTimeout(() => {
+                lightbox.classList.add('hidden');
+            }, 300);
+        }
+
+        lightbox.addEventListener('click', (e) => {
+            if(e.target === lightbox) closeLightbox();
+        });
+
+        // 7. LEAFLET MAP
+        const map = L.map('map', {
+            center: [29.9695, 76.8783],
+            zoom: 13,
+            scrollWheelZoom: false,
+            zoomControl: false 
+        });
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '© OpenStreetMap',
+            subdomains: 'abcd',
+            maxZoom: 20
+        }).addTo(map);
+
+        const goldIcon = L.divIcon({
+            className: 'custom-div-icon',
+            html: "<div style='background-color:#D4AF37; width: 15px; height: 15px; border-radius: 50%; box-shadow: 0 0 10px #D4AF37; border: 2px solid white;'></div>",
+            iconSize: [15, 15],
+            iconAnchor: [7, 7]
+        });
+
+        L.marker([29.9695, 76.8783], { icon: goldIcon }).addTo(map)
+            .bindPopup('<div style="color:black; font-weight:bold;">Nihal Painter\'s HQ</div>');
+            
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
